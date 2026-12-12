@@ -50,11 +50,15 @@ require '^wasm32-unknown-unknown$' "$targets" "wasm32-unknown-unknown target"
 sdks="$(dotnet --list-sdks)"
 printf '%-22s %s\n' dotnet-sdks "$(tr '\n' ' ' <<< "$sdks")"
 require '^8\.' "$sdks" ".NET 8 SDK"
-for sdk in ${DOTNET8_SDK:-} ${DOTNET_LTS_SDK:-}; do
+for sdk in ${DOTNET8_SDK:-} ${DOTNET_LTS_SDK:-} ${DOTNET_LATEST_SDK:-}; do
   require "^$(escape "$sdk") " "$sdks" ".NET SDK $sdk (probed version)"
 done
 runtimes="$(dotnet --list-runtimes)"
 require '^Microsoft\.NETCore\.App 8\.' "$runtimes" ".NET 8 runtime"
+if [ -n "${DOTNET_LATEST_CHANNEL:-}" ]; then
+  # csharp-ls targets the newest runtime; without it the tool cannot start.
+  require "^Microsoft\\.NETCore\\.App $(escape "$DOTNET_LATEST_CHANNEL")\\." "$runtimes" ".NET $DOTNET_LATEST_CHANNEL runtime (newest channel)"
+fi
 version csharp-ls       csharp-ls --version
 version ilspycmd        ilspycmd --version
 

@@ -50,6 +50,10 @@ dotnet_index=$(curl -fsSL https://dotnetcli.blob.core.windows.net/dotnet/release
 dotnet_sdk() { jq -er --arg c "$1" '."releases-index"[] | select(."channel-version" == $c) | ."latest-sdk"' <<<"$dotnet_index"; }
 dotnet_lts=$(jq -er '[."releases-index"[] | select(."release-type" == "lts" and ."support-phase" == "active")]
   | max_by(."channel-version" | split(".") | map(tonumber)) | ."channel-version"' <<<"$dotnet_index")
+# Newest supported channel of any release type (STS included, previews not): tools
+# such as csharp-ls retarget to it as soon as it ships (csharp-ls 0.29.0: net11.0 only).
+dotnet_latest=$(jq -er '[."releases-index"[] | select(."support-phase" == "active" or ."support-phase" == "maintenance")]
+  | max_by(."channel-version" | split(".") | map(tonumber)) | ."channel-version"' <<<"$dotnet_index")
 
 rust_stable=$(curl -fsSL https://static.rust-lang.org/dist/channel-rust-stable.toml \
   | awk '/^\[pkg\.rust\]/ { found = 1 } found && !done && /^version = / { gsub(/"/, "", $3); print $3; done = 1 }')
@@ -62,6 +66,8 @@ emit RUST_STABLE "$rust_stable"
 emit DOTNET8_SDK "$(dotnet_sdk 8.0)"
 emit DOTNET_LTS_CHANNEL "$dotnet_lts"
 emit DOTNET_LTS_SDK "$(dotnet_sdk "$dotnet_lts")"
+emit DOTNET_LATEST_CHANNEL "$dotnet_latest"
+emit DOTNET_LATEST_SDK "$(dotnet_sdk "$dotnet_latest")"
 emit CSHARP_LS_VERSION "$(nuget_latest csharp-ls)"
 emit ILSPYCMD_VERSION "$(nuget_latest ilspycmd)"
 emit UV_VERSION "$(github_latest astral-sh/uv)"

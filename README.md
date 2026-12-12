@@ -16,7 +16,7 @@ Updating is meant to be just a redeploy (Komodo **Deploy**, or Dockge **Update**
 | Agents | Paseo daemon (npm), Claude Code, Codex, Pi, bladebro |
 | Browser | Debian Chromium, Xvfb (for bladebro's headful stealth mode). All tools share this one browser |
 | Rust | stable, rustfmt, clippy, rust-analyzer, rust-src, `wasm32-unknown-unknown` |
-| .NET | SDK 8 and the current LTS SDK; csharp-ls; ilspycmd. SDK-style net48/net472/net40 targets build via reference-assembly packages |
+| .NET | SDK 8, the current LTS SDK and the newest supported SDK (the default without a `global.json`); csharp-ls; ilspycmd. SDK-style net48/net472/net40 targets build via reference-assembly packages |
 | Python | Debian Python 3.13, uv/uvx, ruff, pyright |
 | TS/JS | Node 22, typescript-language-server, TypeScript 6 |
 | Language servers for Claude | pyright, csharp-ls, rust-analyzer, typescript-language-server, marksman (Markdown), yaml-language-server (with Compose and GitHub Actions schemas). Loaded from image-owned plugins in `/opt/claude-plugins` |

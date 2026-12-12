@@ -98,22 +98,28 @@ RUN : "${RUST_STABLE:?}" \
     && rm rustup-init \
     && chown -R 568:568 /opt/rustup
 
-# .NET: SDK 8 for net8.0 mods/tests plus the current LTS SDK, which also runs
-# csharp-ls and ilspycmd, both at exactly the versions the probe found (oldest
-# first). SDK-style net48/net472/net40 targets build through reference-assembly
-# packages restored from NuGet. Tools install as root and run as 568, so the trees
+# .NET: SDK 8 for net8.0 mods/tests, the current LTS SDK, and the newest supported
+# SDK (LTS or STS; the same as LTS when that is newest). csharp-ls and ilspycmd
+# install at exactly the versions the probe found and run on whichever runtime they
+# target: csharp-ls 0.29.0 ships only net11.0. The newest SDK is the default for
+# any project without a global.json pinning another (SDKs install oldest first).
+# SDK-style net48/net472/net40 targets build through reference-assembly packages
+# restored from NuGet. Tools install as root and run as 568, so the trees
 # end world-readable and -runnable: some tool packages ship native binaries without
 # execute for others (ilspycmd 11.2: rwxr-----, "Permission denied" for 568).
 ARG DOTNET8_SDK
 ARG DOTNET_LTS_CHANNEL
 ARG DOTNET_LTS_SDK
+ARG DOTNET_LATEST_CHANNEL
+ARG DOTNET_LATEST_SDK
 ARG CSHARP_LS_VERSION
 ARG ILSPYCMD_VERSION
-RUN : "${DOTNET8_SDK:?}" "${DOTNET_LTS_SDK:?}" \
-    && echo ".NET SDKs: $DOTNET8_SDK and $DOTNET_LTS_SDK (LTS channel ${DOTNET_LTS_CHANNEL:-?})" \
+RUN : "${DOTNET8_SDK:?}" "${DOTNET_LTS_SDK:?}" "${DOTNET_LATEST_SDK:?}" \
+    && echo ".NET SDKs: $DOTNET8_SDK, $DOTNET_LTS_SDK (LTS channel ${DOTNET_LTS_CHANNEL:-?}) and $DOTNET_LATEST_SDK (newest, channel ${DOTNET_LATEST_CHANNEL:-?})" \
     && curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh \
     && bash dotnet-install.sh --version "$DOTNET8_SDK" --install-dir /opt/dotnet --no-path \
     && bash dotnet-install.sh --version "$DOTNET_LTS_SDK" --install-dir /opt/dotnet --no-path \
+    && bash dotnet-install.sh --version "$DOTNET_LATEST_SDK" --install-dir /opt/dotnet --no-path \
     && export DOTNET_CLI_HOME=/tmp/dotnet-home NUGET_PACKAGES=/tmp/nuget \
     && /opt/dotnet/dotnet tool install --tool-path /opt/dotnet-tools csharp-ls ${CSHARP_LS_VERSION:+--version "$CSHARP_LS_VERSION"} \
     && /opt/dotnet/dotnet tool install --tool-path /opt/dotnet-tools ilspycmd ${ILSPYCMD_VERSION:+--version "$ILSPYCMD_VERSION"} \
